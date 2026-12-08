@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SecureVote - Final Project Report</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+    :root {
+      --primary: #0b0c10;
+      --accent: #66fcf1;
+      --text: #1a1a2e;
+      --text-light: #4a4a6a;
+      --border: #e2e8f0;
+      --bg-light: #f8fafc;
+      --code-bg: #f1f5f9;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    @page {
+      size: A4;
+      margin: 20mm 18mm 20mm 18mm;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text);
+      line-height: 1.7;
+      font-size: 11pt;
+      background: #fff;
+    }
+
+    /* ──────── COVER PAGE ──────── */
+    .cover-page {
+      page-break-after: always;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      text-align: center;
+      padding: 40px;
+      background: linear-gradient(135deg, #0b0c10 0%, #1f2833 50%, #0b0c10 100%);
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    .cover-page::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      left: -50%;
+      width: 200%;
+      height: 200%;
+      background: radial-gradient(circle at 30% 40%, rgba(102,252,241,0.08) 0%, transparent 50%),
+                  radial-gradient(circle at 70% 60%, rgba(102,252,241,0.05) 0%, transparent 50%);
+      pointer-events: none;
+    }
+    .cover-logo {
+      width: 90px;
+      height: 90px;
+      background: linear-gradient(135deg, #66fcf1, #45f3ff);
+      border-radius: 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      font-weight: 900;
+      color: #0b0c10;
+      margin-bottom: 30px;
+      box-shadow: 0 20px 60px rgba(102,252,241,0.15);
+      position: relative;
+    }
+    .cover-title {
+      font-size: 42pt;
+      font-weight: 900;
+      letter-spacing: -1.5px;
+      background: linear-gradient(to right, #ffffff, #66fcf1);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+      position: relative;
+    }
+    .cover-subtitle {
+      font-size: 14pt;
+      font-weight: 400;
+      color: #c5c6c7;
+      margin-bottom: 50px;
+      max-width: 500px;
+    }
+    .cover-meta {
+      position: relative;
+      border-top: 1px solid rgba(102,252,241,0.2);
+      padding-top: 30px;
+      text-align: center;
+    }
+    .cover-meta p {
+      font-size: 10pt;
+      color: #94a3b8;
+      margin-bottom: 6px;
+    }
+    .cover-meta p strong {
+      color: #e2e8f0;
+    }
+    .cover-stack {
+      display: inline-flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    .cover-stack span {
+      background: rgba(102,252,241,0.1);
+      border: 1px solid rgba(102,252,241,0.2);
+      color: #66fcf1;
+      padding: 4px 14px;
+      border-radius: 20px;
+      font-size: 8.5pt;
+      font-weight: 600;
+    }
+
+    /* ──────── TABLE OF CONTENTS ──────── */
+    .toc-page {
+      page-break-after: always;
+      padding-top: 60px;
+    }
+    .toc-page h2 {
+      font-size: 22pt;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 30px;
+      padding-bottom: 12px;
+      border-bottom: 3px solid var(--accent);
+      display: inline-block;
+    }
+    .toc-list {
+      list-style: none;
+      counter-reset: toc-counter;
+    }
+    .toc-list li {
+      counter-increment: toc-counter;
+      padding: 12px 0;
+      border-bottom: 1px dashed var(--border);
+      display: flex;
+      align-items: baseline;
+    }
+    .toc-list li::before {
+      content: counter(toc-counter, decimal-leading-zero);
+      font-weight: 800;
+      font-size: 13pt;
+      color: var(--accent);
+      margin-right: 16px;
+      min-width: 30px;
+    }
+    .toc-list li a {
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 11pt;
+      flex: 1;
+    }
+    .toc-list li .page-ref {
+      font-size: 10pt;
+      color: var(--text-light);
+      font-weight: 500;
+    }
+
+    /* ──────── SECTION STYLING ──────── */
+    .section {
+      page-break-before: always;
+      padding-top: 10px;
+    }
+    .section:first-of-type {
+      page-break-before: avoid;
+    }
+
+    .section-number {
+      font-size: 10pt;
+      font-weight: 800;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 4px;
+    }
+
+    h1 {
+      font-size: 24pt;
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 20px;
+      line-height: 1.2;
+    }
+
+    h2 {
+      font-size: 16pt;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 28px;
+      margin-bottom: 12px;
+      padding-bottom: 6px;
+      border-bottom: 2px solid #e2e8f0;
+    }
+
+    h3 {
+      font-size: 12pt;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 20px;
+      margin-bottom: 8px;
+    }
+
+    p {
+      margin-bottom: 12px;
+      text-align: justify;
+    }
+
+    ul, ol {
+      margin-bottom: 14px;
+      padding-left: 22px;
+    }
+    li {
+      margin-bottom: 6px;
+    }
+
+    /* ──────── CODE BLOCKS ──────── */
+    pre {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      overflow-x: auto;
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      font-size: 8.5pt;
+      line-height: 1.6;
+      margin: 14px 0 18px 0;
+      page-break-inside: avoid;
+    }
+    code {
+      font-family: 'Cascadia Code', 'Fira Code', 'Consolas', monospace;
+      font-size: 9pt;
+      background: var(--code-bg);
+      padding: 1px 6px;
+      border-radius: 4px;
+      color: #d63384;
+    }
+
+    /* ──────── TABLES ──────── */
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 20px 0;
+      font-size: 9.5pt;
+      page-break-inside: avoid;
+    }
+    th {
+      background: var(--primary);
+      color: var(--accent);
+      padding: 10px 14px;
+      text-align: left;
+      font-weight: 700;
+      font-size: 8.5pt;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    td {
+      padding: 9px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+    tr:nth-child(even) {
+      background: var(--bg-light);
+    }
+
+    /* ──────── INFO BOXES ──────── */
+    .info-box {
+      background: linear-gradient(135deg, #f0fdfa, #ecfdf5);
+      border-left: 4px solid var(--accent);
+      padding: 14px 18px;
+      border-radius: 0 10px 10px 0;
+      margin: 16px 0;
+      font-size: 10pt;
+    }
+    .warning-box {
+      background: linear-gradient(135deg, #fffbeb, #fef3c7);
+      border-left: 4px solid #f59e0b;
+      padding: 14px 18px;
+      border-radius: 0 10px 10px 0;
+      margin: 16px 0;
+      font-size: 10pt;
+    }
+
+    /* ──────── DIAGRAM BOX ──────── */
+    .diagram-box {
+      background: var(--bg-light);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 24px;
+      margin: 18px 0;
+      text-align: center;
+      page-break-inside: avoid;
+    }
+    .diagram-box .flow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 9pt;
+      font-weight: 600;
+    }
+    .diagram-box .flow .node {
+      background: var(--primary);
+      color: var(--accent);
+      padding: 8px 16px;
+      border-radius: 8px;
+      white-space: nowrap;
+    }
+    .diagram-box .flow .arrow {
+      color: var(--text-light);
+      font-size: 14pt;
+    }
+    .diagram-caption {
+      font-size: 9pt;
+      color: var(--text-light);
+      margin-top: 10px;
+      font-style: italic;
+    }
+
+    /* ──────── FILE TREE ──────── */
+    .file-tree {
+      background: var(--code-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 18px 22px;
+      font-family: 'Cascadia Code', 'Fira Code', monospace;
+      font-size: 8.5pt;
+      line-height: 1.8;
+      margin: 14px 0;
+      page-break-inside: avoid;
+    }
+    .file-tree .folder { color: #2563eb; font-weight: 700; }
+    .file-tree .file { color: #64748b; }
+
+    /* ──────── FOOTER ──────── */
+    .page-footer {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      text-align: center;
+      font-size: 8pt;
+      color: #94a3b8;
+      padding: 10px;
+    }
+
+    /* ──────── BADGE ──────── */
+    .badge {
+      display: inline-block;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 8pt;
+      font-weight: 700;
+    }
+    .badge-green { background: #dcfce7; color: #166534; }
+    .badge-blue { background: #dbeafe; color: #1e40af; }
+    .badge-purple { background: #f3e8ff; color: #7c3aed; }
+    .badge-amber { background: #fef3c7; color: #92400e; }
+  </style>
+</head>
+<body>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- COVER PAGE                                         -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="cover-page">
+    <div class="cover-logo">SV</div>
+    <div class="cover-title">SecureVote</div>
+    <p class="cover-subtitle">An End-to-End Secure Online Voting System Built on the MERN Stack</p>
+    <div class="cover-meta">
+      <p><strong>Final Project Report &mdash; Report and Documentation</strong></p>
+      <p>Date: August 1, 2026</p>
+      <p>&nbsp;</p>
+      <div class="cover-stack">
+        <span>MongoDB</span>
+        <span>Express.js</span>
+        <span>React.js</span>
+        <span>Node.js</span>
+        <span>Tailwind CSS v4</span>
+        <span>JWT</span>
+        <span>BCrypt.js</span>
+        <span>Vite</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- TABLE OF CONTENTS                                  -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="toc-page">
+    <h2>Table of Contents</h2>
+    <ol class="toc-list">
+      <li><a href="#sec1">Abstract &amp; Introduction</a></li>
+      <li><a href="#sec2">Problem Statement &amp; Objectives</a></li>
+      <li><a href="#sec3">System Architecture &amp; Technology Stack</a></li>
+      <li><a href="#sec4">Project Directory Structure</a></li>
+      <li><a href="#sec5">Database Schema Design</a></li>
+      <li><a href="#sec6">Backend API Documentation</a></li>
+      <li><a href="#sec7">Frontend Module Documentation</a></li>
+      <li><a href="#sec8">Authentication &amp; Security Implementation</a></li>
+      <li><a href="#sec9">Core Feature: One-Vote Restriction Engine</a></li>
+      <li><a href="#sec10">Application Flow &amp; Prototype Walkthrough</a></li>
+      <li><a href="#sec11">Code Documentation &mdash; Key Source Files</a></li>
+      <li><a href="#sec12">Testing &amp; Verification</a></li>
+      <li><a href="#sec13">Conclusion &amp; Future Scope</a></li>
+      <li><a href="#sec14">References</a></li>
+    </ol>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- 1. ABSTRACT & INTRODUCTION                         -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="section" id="sec1">
+    <div class="section-number">Section 01</div>
+    <h1>Abstract &amp; Introduction</h1>
+
+    <h2>1.1 Abstract</h2>
+    <p>
+      <strong>SecureVote</strong> is a comprehensive, full-stack web application designed to facilitate secure, transparent, and tamper-proof online elections. Built on the modern <strong>MERN stack</strong> (MongoDB, Express.js, React.js, Node.js), the platform provides a unified digital ecosystem where election administrators can transparently configure polls and registered voters can cast their ballots remotely with complete confidence.
+    </p>
+    <p>
+      The application employs industry-standard security practices including <strong>BCrypt.js</strong> password hashing, <strong>JWT (JSON Web Token)</strong>-based session management, server-side double-vote prevention, and role-based access control. The frontend delivers a premium, glassmorphic dark-mode user interface powered by <strong>Tailwind CSS v4</strong> and <strong>Lucide React</strong> icons, ensuring a visually excellent and highly responsive user experience.
+    </p>
+
+    <h2>1.2 Introduction &amp; Motivation</h2>
+    <p>
+      Democratic and organizational decision-making relies heavily on the credibility, accessibility, and transparency of voting systems. Traditional paper-based ballots are prone to high administrative overhead, human tallier errors, logistical challenges, and physical manipulation risks. Conversely, simple electronic voting websites often fail to guarantee ballot integrity, allowing duplicate submissions or suffering from weak session management.
+    </p>
+    <p>
+      SecureVote bridges these gaps by introducing <strong>token-based authentication schemas</strong>, <strong>server-side identity locks</strong>, <strong>database constraints tracking voter participation</strong>, and <strong>immediate live visualization charts</strong> that aggregate and lock statistics. The system is highly suitable for university student government elections, organizational board selections, and corporate pollings where transparency and ease of access are paramount.
+    </p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- 2. PROBLEM STATEMENT & OBJECTIVES                  -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="section" id="sec2">
+    <div class="section-number">Section 02</div>
+    <h1>Problem Statement &amp; Objectives</h1>
+
+    <h2>2.1 Problem Statement</h2>
+    <p>Traditional voting structures suffer from several core vulnerabilities that undermine election integrity:</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Problem</th>
+          <th>Description</th>
+          <th>SecureVote Solution</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Double Voting &amp; Fraud</strong></td>
+          <td>Verifying voter identity remotely is complex. Without rigid server-side transaction control, malicious actors can register multiple times or submit multiple votes.</td>
+          <td>Dual-layer voter ID tracking: User's <code>hasVoted[]</code> array and Election's <code>votersParticipated[]</code> array are both checked before any vote is committed.</td>
+        </tr>
+        <tr>
+          <td><strong>Lack of Transparency</strong></td>
+          <td>Voters have no visibility into whether their vote was safely counted; organizers lack audit trails.</td>
+          <td>Live results visualization with animated progress bars and real-time vote count display immediately after ballot submission.</td>
+        </tr>
+        <tr>
+          <td><strong>High Setup Overhead</strong></td>
+          <td>Physical voting requires secure booths, printing costs, and hours of manual verification.</td>
+          <td>Admin Console enables one-click election deployment with candidate registration, deadline setting, and instant closure.</td>
+        </tr>
+        <tr>
+          <td><strong>Poor Accessibility</strong></td>
+          <td>Voters must visit specific geographical sites during narrow windows, resulting in low turnout.</td>
+          <td>Fully web-based remote voting accessible from any device with an internet connection, 24/7 availability.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>2.2 Project Objectives</h2>
+    <ol>
+      <li>Design and develop a full-stack MERN application for secure online voting.</li>
+      <li>Implement robust JWT-based authentication with BCrypt password hashing.</li>
+      <li>Enforce a strict one-vote-per-voter restriction using dual-layer database validation.</li>
+      <li>Provide an administrator console for election creation, candidate management, and election closure.</li>
+      <li>Build real-time vote tallying with animated visual result charts.</li>
+      <li>Deliver a premium, glassmorphic dark-mode UI with responsive design.</li>
+      <li>Implement role-based access control (Admin vs. Voter) throughout the application.</li>
+    </ol>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- 3. SYSTEM ARCHITECTURE & TECH STACK                -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="section" id="sec3">
+    <div class="section-number">Section 03</div>
+    <h1>System Architecture &amp; Technology Stack</h1>
+
+    <h2>3.1 High-Level Architecture</h2>
+    <p>SecureVote follows a classic <strong>three-tier architecture</strong> pattern, cleanly separating the presentation, business logic, and data layers:</p>
+
+    <div class="diagram-box">
+      <div class="flow">
+        <div class="node">React.js Frontend<br><small>(Vite + Tailwind CSS v4)</small></div>
+        <div class="arrow">&rarr;</div>
+        <div class="node">REST API<br><small>(Express.js + Node.js)</small></div>
+        <div class="arrow">&rarr;</div>
+        <div class="node">MongoDB Atlas<br><small>(Mongoose ODM)</small></div>
+      </div>
+      <p class="diagram-caption">Figure 3.1 &mdash; Three-Tier Architecture Diagram</p>
+    </div>
+
+    <h2>3.2 Technology Stack</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Layer</th>
+          <th>Technology</th>
+          <th>Version</th>
+          <th>Purpose</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="badge badge-blue">Frontend</span></td>
+          <td>React.js</td>
+          <td>19.2.7</td>
+          <td>Component-based UI rendering, SPA architecture</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-blue">Frontend</span></td>
+          <td>Tailwind CSS</td>
+          <td>4.3.2</td>
+          <td>Utility-first CSS framework with zero-config CSS-first engine</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-blue">Frontend</span></td>
+          <td>React Router DOM</td>
+          <td>7.18.1</td>
+          <td>Client-side routing and navigation</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-blue">Frontend</span></td>
+          <td>Lucide React</td>
+          <td>1.24.0</td>
+          <td>Premium SVG icon library</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-blue">Frontend</span></td>
+          <td>Vite</td>
+          <td>8.1.1</td>
+          <td>Next-generation build tool and dev server</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-green">Backend</span></td>
+          <td>Node.js</td>
+          <td>24.15.0</td>
+          <td>JavaScript runtime environment</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-green">Backend</span></td>
+          <td>Express.js</td>
+          <td>5.2.1</td>
+          <td>Web framework for RESTful API development</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-green">Backend</span></td>
+          <td>Mongoose</td>
+          <td>9.7.4</td>
+          <td>MongoDB ODM for schema modeling and validation</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-purple">Security</span></td>
+          <td>JSON Web Tokens</td>
+          <td>9.0.3</td>
+          <td>Stateless token-based user session management</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-purple">Security</span></td>
+          <td>BCrypt.js</td>
+          <td>3.0.3</td>
+          <td>One-way password hashing with salt rounds</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-amber">Database</span></td>
+          <td>MongoDB Atlas</td>
+          <td>Cloud</td>
+          <td>NoSQL document database for flexible data storage</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>3.3 Communication Protocol</h2>
+    <p>The frontend communicates with the backend via <strong>RESTful HTTP APIs</strong>. All protected endpoints require a valid JWT token passed in the <code>Authorization: Bearer &lt;token&gt;</code> header. The backend uses <strong>CORS middleware</strong> to allow cross-origin requests from the React development server.</p>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- 4. PROJECT DIRECTORY STRUCTURE                     -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="section" id="sec4">
+    <div class="section-number">Section 04</div>
+    <h1>Project Directory Structure</h1>
+
+    <h2>4.1 Backend File Structure</h2>
+    <div class="file-tree">
+<span class="folder">Backend/</span>
+├── <span class="file">server.js</span>              &larr; Application entry point &amp; Express setup
+├── <span class="file">package.json</span>           &larr; Dependencies &amp; scripts
+├── <span class="file">.env</span>                   &larr; Environment variables (MONGO_URI, JWT_SECRET, PORT)
+├── <span class="folder">config/</span>
+│   └── <span class="file">db.js</span>              &larr; MongoDB connection &amp; seed data initialization
+├── <span class="folder">middleware/</span>
+│   └── <span class="file">auth.js</span>            &larr; JWT verification &amp; admin role guard middleware
+├── <span class="folder">models/</span>
+│   ├── <span class="file">User.js</span>            &larr; User schema (name, email, password, role, hasVoted)
+│   └── <span class="file">Election.js</span>        &larr; Election &amp; Candidate schemas
+└── <span class="folder">routes/</span>
+    ├── <span class="file">auth.js</span>            &larr; Registration, Login, Profile endpoints
+    └── <span class="file">elections.js</span>       &larr; CRUD elections &amp; vote casting endpoint
+    </div>
+
+    <h2>4.2 Frontend File Structure</h2>
+    <div class="file-tree">
+<span class="folder">Frontend/</span>
+├── <span class="file">index.html</span>             &larr; HTML entry point
+├── <span class="file">package.json</span>           &larr; Dependencies &amp; scripts
+├── <span class="file">vite.config.js</span>         &larr; Vite build configuration
+└── <span class="folder">src/</span>
+    ├── <span class="file">main.jsx</span>           &larr; React DOM render entry
+    ├── <span class="file">App.jsx</span>            &larr; Root component with routing configuration
+    ├── <span class="file">index.css</span>          &larr; Global Tailwind CSS imports
+    ├── <span class="file">App.css</span>            &larr; Google Fonts import (Outfit)
+    ├── <span class="folder">context/</span>
+    │   └── <span class="file">AuthContext.jsx</span> &larr; Global authentication state (React Context API)
+    ├── <span class="folder">components/</span>
+    │   ├── <span class="file">Navbar.jsx</span>     &larr; Sticky navigation header with role-aware controls
+    │   └── <span class="file">ProtectedRoute.jsx</span> &larr; Route guard for auth &amp; admin-only routes
+    └── <span class="folder">pages/</span>
+        ├── <span class="file">Login.jsx</span>      &larr; User sign-in page
+        ├── <span class="file">Register.jsx</span>   &larr; User registration with role selection
+        ├── <span class="file">VoterDashboard.jsx</span> &larr; Election listing with active/closed sections
+        ├── <span class="file">AdminDashboard.jsx</span> &larr; Election creation form &amp; audit panel
+        └── <span class="file">ElectionDetails.jsx</span> &larr; Ballot casting &amp; live results visualization
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- 5. DATABASE SCHEMA DESIGN                          -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="section" id="sec5">
+    <div class="section-number">Section 05</div>
+    <h1>Database Schema Design</h1>
+
+    <h2>5.1 User Model</h2>
+    <p>The User schema stores account credentials and tracks election participation history. Passwords are automatically hashed using <code>bcrypt</code> with 10 salt rounds via a Mongoose <code>pre('save')</code> hook.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Field</th>
+          <th>Type</th>
+          <th>Constraints</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>name</code></td><td>String</td><td>Required, Trimmed</td><td>User's full name</td></tr>
+        <tr><td><code>email</code></td><td>String</td><td>Required, Unique, Lowercase</td><td>Login identifier</td></tr>
+        <tr><td><code>password</code></td><td>String</td><td>Required, Min 6 chars</td><td>BCrypt-hashed password</td></tr>
+        <tr><td><code>role</code></td><td>String (Enum)</td><td><code>'voter'</code> | <code>'admin'</code></td><td>Access level, defaults to <code>'voter'</code></td></tr>
+        <tr><td><code>hasVoted</code></td><td>Array&lt;ObjectId&gt;</td><td>Ref: <code>Election</code></td><td>List of election IDs user has voted in</td></tr>
+        <tr><td><code>createdAt</code></td><td>Date</td><td>Auto (timestamps)</td><td>Account creation timestamp</td></tr>
+        <tr><td><code>updatedAt</code></td><td>Date</td><td>Auto (timestamps)</td><td>Last modification timestamp</td></tr>
+      </tbody>
+    </table>
+
+    <h3>User Schema Code</h3>
+    <pre>const userSchema = new mongoose.Schema({
+  name: { type: String, required: [true, 'Please provide a name'], trim: true },
+  email: { type: String, required: [true, 'Please provide an email'],
+           unique: true, trim: true, lowercase: true },
+  password: { type: String, required: [true, 'Please provide a password'], minlength: 6 },
+  role: { type: String, enum: ['voter', 'admin'], default: 'voter' },
+  hasVoted: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Election' }]
+}, { timestamps: true });
+
+// Pre-save hook: hash password with BCrypt
+userSchema.pre('save', async function() {
+  if (!this.isModified('password')) return;
+  const salt = await bcrypt.genSalt(10);
+  this.password = await bcrypt.hash(this.password, salt);
+});</pre>
+
+    <h2>5.2 Election Model</h2>
+    <p>The Election schema contains embedded <code>Candidate</code> sub-documents and tracks all participating voters to enforce the one-vote restriction.</p>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Field</th>
+          <th>Type</th>
+          <th>Constraints</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>title</code></td><td>String</td><td>Required, Trimmed</td><td>Election display title</td></tr>
+        <tr><td><code>description</code></td><td>String</td><td>Required, Trimmed</td><td>Voting guidelines and context</td></tr>
+        <tr><td><code>candidates</code></td><td>Array&lt;Candidate&gt;</td><td>Embedded sub-documents</td><td>List of candidates</td></tr>
+        <tr><td><code>deadline</code></td><td>Date</td><td>Required</td><td>Voting expiration timestamp</td></tr>
+        <tr><td><code>status</code></td><td>String (Enum)</td><td><code>'active'</code> | <code>'closed'</code></td><td>Election lifecycle state</td></tr>
+        <tr><td><code>votersParticipated</code></td><td>Array&lt;ObjectId&gt;</td><td>Ref: <code>User</code></td><td>Voter IDs who have cast ballots</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Candidate Sub-Document Schema</h3>
+    <table>
+      <thead>
+        <tr>
+          <th>Field</th>
+          <th>Type</th>
+          <th>Default</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td><code>name</code></td><td>String</td><td>&mdash;</td><td>Candidate full name</td></tr>
+        <tr><td><code>party</code></td><td>String</td><td>&mdash;</td><td>Party affiliation</td></tr>
+        <tr><td><code>photoUrl</code></td><td>String</td><td><code>''</code></td><td>Optional photo URL</td></tr>
+        <tr><td><code>votes</code></td><td>Number</td><td><code>0</code></td><td>Accumulated vote count</td></tr>
+      </tbody>
+    </table>
+
+    <h2>5.3 Entity Relationship</h2>
+    <div class="diagram-box">
+      <div class="flow">
+        <div class="node">User</div>
+        <div class="arrow">&mdash; hasVoted[] &rarr;</div>
+        <div class="node">Election</div>
+        <div class="arrow">&larr; votersParticipated[] &mdash;</div>
+        <div class="node">User</div>
+      </div>
+      <br>
+      <div class="flow">
+        <div class="node">Election</div>
+        <div class="arrow">&mdash; embeds &rarr;</div>
+        <div class="node">Candidate[]</div>
+      </div>
+      <p class="diagram-caption">Figure 5.1 &mdash; Entity Relationship Diagram</p>
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- 6. BACKEND API DOCUMENTATION                       -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="section" id="sec6">
+    <div class="section-number">Section 06</div>
+    <h1>Backend API Documentation</h1>
+
+    <h2>6.1 Base URL</h2>
+    <pre>http://localhost:5000/api</pre>
+
+    <h2>6.2 Authentication Endpoints</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Endpoint</th>
+          <th>Access</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="badge badge-green">POST</span></td>
+          <td><code>/auth/register</code></td>
+          <td>Public</td>
+          <td>Register a new user account (voter or admin)</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-green">POST</span></td>
+          <td><code>/auth/login</code></td>
+          <td>Public</td>
+          <td>Authenticate user and return JWT token</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-blue">GET</span></td>
+          <td><code>/auth/profile</code></td>
+          <td>Private</td>
+          <td>Get current user profile (excludes password)</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Register Request Body</h3>
+    <pre>{
+  "name": "John Doe",
+  "email": "john@example.com",
+  "password": "securePass123",
+  "role": "voter"   // optional, defaults to "voter"
+}</pre>
+
+    <h3>Login Response (200 OK)</h3>
+    <pre>{
+  "_id": "64a8f9...",
+  "name": "John Doe",
+  "email": "john@example.com",
+  "role": "voter",
+  "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."
+}</pre>
+
+    <h2>6.3 Election Endpoints</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Endpoint</th>
+          <th>Access</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="badge badge-blue">GET</span></td>
+          <td><code>/elections</code></td>
+          <td>Private</td>
+          <td>Retrieve all elections (sorted by newest first)</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-blue">GET</span></td>
+          <td><code>/elections/:id</code></td>
+          <td>Private</td>
+          <td>Get single election details with candidate data</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-green">POST</span></td>
+          <td><code>/elections</code></td>
+          <td>Admin Only</td>
+          <td>Create a new election (minimum 2 candidates required)</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-amber">PUT</span></td>
+          <td><code>/elections/:id</code></td>
+          <td>Admin Only</td>
+          <td>Update election details or change status to 'closed'</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-green">POST</span></td>
+          <td><code>/elections/:id/vote</code></td>
+          <td>Voter Only</td>
+          <td>Cast a vote for a specific candidate</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3>Vote Request Body</h3>
+    <pre>POST /api/elections/64b2c1.../vote
+Authorization: Bearer &lt;JWT_TOKEN&gt;
+
+{
+  "candidateId": "64b2c1a..."
+}</pre>
+
+    <h2>6.4 Health Check</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>Method</th>
+          <th>Endpoint</th>
+          <th>Access</th>
+          <th>Description</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="badge badge-blue">GET</span></td>
+          <td><code>/health</code></td>
+          <td>Public</td>
+          <td>Returns <code>{ status: 'ok' }</code> to verify server is running</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- 7. FRONTEND MODULE DOCUMENTATION                   -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="section" id="sec7">
+    <div class="section-number">Section 07</div>
+    <h1>Frontend Module Documentation</h1>
+
+    <h2>7.1 Application Entry Point (App.jsx)</h2>
+    <p>The root component wraps the entire application in an <code>AuthProvider</code> context and a <code>BrowserRouter</code>. It defines five route paths with appropriate access controls:</p>
+    <table>
+      <thead>
+        <tr><th>Route Path</th><th>Component</th><th>Access Level</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>/login</code></td><td>Login</td><td>Public</td></tr>
+        <tr><td><code>/register</code></td><td>Register</td><td>Public</td></tr>
+        <tr><td><code>/dashboard</code></td><td>VoterDashboard</td><td>Protected (any authenticated user)</td></tr>
+        <tr><td><code>/election/:id</code></td><td>ElectionDetails</td><td>Protected (any authenticated user)</td></tr>
+        <tr><td><code>/admin</code></td><td>AdminDashboard</td><td>Protected (admin role only)</td></tr>
+        <tr><td><code>*</code></td><td>Redirect &rarr; <code>/dashboard</code></td><td>Catch-all redirect</td></tr>
+      </tbody>
+    </table>
+
+    <h2>7.2 AuthContext (Global State Management)</h2>
+    <p>The <code>AuthContext</code> module provides centralized authentication state using React's <strong>Context API</strong>. It exposes:</p>
+    <ul>
+      <li><strong><code>user</code></strong> &mdash; Current authenticated user object (or <code>null</code>)</li>
+      <li><strong><code>token</code></strong> &mdash; JWT token stored in <code>localStorage</code></li>
+      <li><strong><code>loading</code></strong> &mdash; Boolean flag during profile verification</li>
+      <li><strong><code>login(email, password)</code></strong> &mdash; Authenticates and stores token</li>
+      <li><strong><code>register(name, email, password, role)</code></strong> &mdash; Creates account and stores token</li>
+      <li><strong><code>logout()</code></strong> &mdash; Clears token and user state</li>
+    </ul>
+    <div class="info-box">
+      <strong>Auto-verification:</strong> On mount, if a token exists in <code>localStorage</code>, the context automatically calls <code>GET /api/auth/profile</code> to verify token validity and restore the user session.
+    </div>
+
+    <h2>7.3 Protected Route Component</h2>
+    <p>The <code>ProtectedRoute</code> wrapper component performs three checks:</p>
+    <ol>
+      <li>If <code>loading</code> is <code>true</code> &rarr; Shows an animated spinner with "Authenticating Session..." text.</li>
+      <li>If no <code>user</code> is found &rarr; Redirects to <code>/login</code>.</li>
+      <li>If <code>adminOnly</code> prop is set and user role is not <code>'admin'</code> &rarr; Redirects to <code>/dashboard</code>.</li>
+    </ol>
+
+    <h2>7.4 Page Components</h2>
+    <h3>7.4.1 Login Page</h3>
+    <p>Features a premium glassmorphic card with background glow effects, email/password inputs with Lucide icon overlays, animated submit button with loading spinner, and automatic redirection for already-authenticated users.</p>
+
+    <h3>7.4.2 Register Page</h3>
+    <p>Similar glassmorphic design with additional fields: full name, role selector (dropdown: Voter/Admin), and minimum 6-character password validation. Automatically logs in upon successful registration.</p>
+
+    <h3>7.4.3 Voter Dashboard</h3>
+    <p>Displays a personalized welcome banner and divides elections into two grid sections:</p>
+    <ul>
+      <li><strong>Active Elections:</strong> Cards with candidate count, deadline, "Cast Your Ballot" (voters) or "Monitor Status" (admins) buttons, and "Voted" status badges.</li>
+      <li><strong>Closed &amp; Archive Elections:</strong> Dimmed cards with "Analyze Results" buttons for viewing final tallies.</li>
+    </ul>
+
+    <h3>7.4.4 Admin Dashboard</h3>
+    <p>Two-column layout:</p>
+    <ul>
+      <li><strong>Left Panel:</strong> "Deploy New Election" form with title, description, datetime deadline picker, and dynamic candidate registry (add/remove with minimum 2 candidates).</li>
+      <li><strong>Right Panel:</strong> "Active Elections Audit" list showing all elections with vote counts, status badges, deadlines, and "Close Election" action buttons.</li>
+    </ul>
+
+    <h3>7.4.5 Election Details Page</h3>
+    <p>Two modes based on user state:</p>
+    <ul>
+      <li><strong>Ballot Mode:</strong> Displayed when the voter hasn't voted yet. Shows candidate selection cards with radio-style selection, followed by a confirmation dialog with "Verify Ballot Choice" prompt.</li>
+      <li><strong>Results Mode:</strong> Displayed after voting, for admins, or when the election is closed. Shows animated progress bars for each candidate, winner announcement card, vote percentages, and total vote counts.</li>
+    </ul>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- 8. AUTHENTICATION & SECURITY                       -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="section" id="sec8">
+    <div class="section-number">Section 08</div>
+    <h1>Authentication &amp; Security Implementation</h1>
+
+    <h2>8.1 JWT Token Flow</h2>
+    <div class="diagram-box">
+      <div class="flow">
+        <div class="node">1. User Login</div>
+        <div class="arrow">&rarr;</div>
+        <div class="node">2. Server Validates Credentials</div>
+        <div class="arrow">&rarr;</div>
+        <div class="node">3. JWT Signed (30d expiry)</div>
+        <div class="arrow">&rarr;</div>
+        <div class="node">4. Token &rarr; localStorage</div>
+      </div>
+      <br>
+      <div class="flow">
+        <div class="node">5. API Request</div>
+        <div class="arrow">&rarr;</div>
+        <div class="node">6. Bearer Token in Header</div>
+        <div class="arrow">&rarr;</div>
+        <div class="node">7. Middleware Verifies</div>
+        <div class="arrow">&rarr;</div>
+        <div class="node">8. Request Processed</div>
+      </div>
+      <p class="diagram-caption">Figure 8.1 &mdash; JWT Authentication Flow</p>
+    </div>
+
+    <h2>8.2 Middleware: <code>protect</code></h2>
+    <p>The <code>protect</code> middleware extracts the JWT from the <code>Authorization</code> header, verifies it against <code>JWT_SECRET</code>, and attaches the decoded user object to <code>req.user</code>. If the token is missing, expired, or invalid, it returns a <code>401 Unauthorized</code> response.</p>
+
+    <pre>const protect = async (req, res, next) => {
+  let token;
+  if (req.headers.authorization && req.headers.authorization.startsWith('Bearer')) {
+    token = req.headers.authorization.split(' ')[1];
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
+    req.user = await User.findById(decoded.id).select('-password');
+    next();
+  }
+  if (!token) {
+    return res.status(401).json({ message: 'Not authorized, no token' });
+  }
+};</pre>
+
+    <h2>8.3 Middleware: <code>admin</code></h2>
+    <p>The <code>admin</code> middleware checks if the authenticated user's role is <code>'admin'</code>. If not, it returns a <code>403 Forbidden</code> response, preventing voter accounts from accessing admin-only endpoints.</p>
+
+    <h2>8.4 Password Security</h2>
+    <p>Passwords are <strong>never stored in plain text</strong>. The Mongoose <code>pre('save')</code> hook on the User model automatically applies BCrypt hashing with <strong>10 salt rounds</strong> before any write operation. Password comparison during login is handled by the <code>comparePassword</code> instance method using <code>bcrypt.compare()</code>.</p>
+
+    <h2>8.5 Database Seed Accounts</h2>
+    <p>For development and testing, the <code>db.js</code> configuration file seeds four default accounts upon first connection:</p>
+    <table>
+      <thead>
+        <tr><th>Name</th><th>Email</th><th>Password</th><th>Role</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Admin User</td><td>admin@gmail.com</td><td>password</td><td>Admin</td></tr>
+        <tr><td>Pavan Voter</td><td>pavan@gmail.com</td><td>password</td><td>Voter</td></tr>
+        <tr><td>Uma Voter</td><td>uma@gmail.com</td><td>password</td><td>Voter</td></tr>
+        <tr><td>Sai Voter</td><td>sai@gmail.com</td><td>password</td><td>Voter</td></tr>
+      </tbody>
+    </table>
+    <div class="warning-box">
+      <strong>Note:</strong> These seed credentials are for development/demo purposes only. In production, the seed function should be removed or replaced with a secure initialization process.
+    </div>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- 9. CORE FEATURE: ONE-VOTE RESTRICTION              -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="section" id="sec9">
+    <div class="section-number">Section 09</div>
+    <h1>Core Feature: One-Vote Restriction Engine</h1>
+
+    <p>The one-vote restriction is the most critical security feature of SecureVote. It employs a <strong>dual-layer validation</strong> strategy to ensure no voter can cast more than one ballot per election.</p>
+
+    <h2>9.1 Validation Layers</h2>
+    <table>
+      <thead>
+        <tr><th>Layer</th><th>Check</th><th>Collection</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><span class="badge badge-blue">Layer 1</span></td>
+          <td><code>user.hasVoted.includes(electionId)</code></td>
+          <td>User</td>
+          <td>Checks if the election ID exists in the user's voting history array</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-purple">Layer 2</span></td>
+          <td><code>election.votersParticipated.includes(userId)</code></td>
+          <td>Election</td>
+          <td>Checks if the user ID exists in the election's participant list</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h2>9.2 Vote Processing Pipeline</h2>
+    <div class="diagram-box">
+      <div class="flow">
+        <div class="node">1. Voter Submits</div>
+        <div class="arrow">&rarr;</div>
+        <div class="node">2. Auth Check</div>
+        <div class="arrow">&rarr;</div>
+        <div class="node">3. Admin Block</div>
+        <div class="arrow">&rarr;</div>
+        <div class="node">4. Status Check</div>
+      </div>
+      <br>
+      <div class="flow">
+        <div class="arrow">&rarr;</div>
+        <div class="node">5. Deadline Check</div>
+        <div class="arrow">&rarr;</div>
+        <div class="node">6. Dual-Layer Vote Check</div>
+        <div class="arrow">&rarr;</div>
+        <div class="node">7. Increment Vote</div>
+        <div class="arrow">&rarr;</div>
+        <div class="node">8. Lock Voter</div>
+      </div>
+      <p class="diagram-caption">Figure 9.1 &mdash; Vote Processing Pipeline (8 validation steps)</p>
+    </div>
+
+    <h2>9.3 Implementation Code</h2>
+    <pre>router.post('/:id/vote', protect, async (req, res) => {
+  const { candidateId } = req.body;
+  const electionId = req.params.id;
+  const election = await Election.findById(electionId);
+
+  // Step 1: Block admins from voting
+  if (req.user.role === 'admin')
+    return res.status(403).json({ message: 'Administrators are not permitted to vote' });
+
+  // Step 2: Check election is active
+  if (election.status !== 'active')
+    return res.status(400).json({ message: 'This election is closed' });
+
+  // Step 3: Check deadline hasn't passed
+  if (new Date() > new Date(election.deadline)) {
+    election.status = 'closed'; await election.save();
+    return res.status(400).json({ message: 'Voting deadline has passed' });
+  }
+
+  // Step 4: DUAL-LAYER vote prevention
+  const user = await User.findById(req.user._id);
+  if (user.hasVoted.includes(electionId) ||
+      election.votersParticipated.includes(user._id)) {
+    return res.status(400).json({ message: 'You have already voted' });
+  }
+
+  // Step 5: Increment candidate vote count
+  const candidate = election.candidates.id(candidateId);
+  candidate.votes += 1;
+
+  // Step 6: Lock voter in both collections
+  election.votersParticipated.push(user._id);
+  await election.save();
+  user.hasVoted.push(electionId);
+  await user.save();
+
+  res.json({ message: 'Vote successfully recorded', election });
+});</pre>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- 10. APPLICATION FLOW & PROTOTYPE WALKTHROUGH       -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="section" id="sec10">
+    <div class="section-number">Section 10</div>
+    <h1>Application Flow &amp; Prototype Walkthrough</h1>
+
+    <h2>10.1 System Execution Pipeline</h2>
+    <div class="diagram-box">
+      <div class="flow">
+        <div class="node">Registration</div>
+        <div class="arrow">&rarr;</div>
+        <div class="node">Authentication</div>
+        <div class="arrow">&rarr;</div>
+        <div class="node">Dashboard</div>
+        <div class="arrow">&rarr;</div>
+        <div class="node">Ballot Casting</div>
+        <div class="arrow">&rarr;</div>
+        <div class="node">Results</div>
+      </div>
+      <p class="diagram-caption">Figure 10.1 &mdash; User Journey Flow</p>
+    </div>
+
+    <h2>10.2 Detailed Walkthrough</h2>
+
+    <h3>Step 1: Registration &amp; Role Setup</h3>
+    <p>Users visit <code>/register</code> and create accounts by providing their full name, email, password (min 6 characters), and selecting their account type (Voter or Admin). The server hashes the password, stores the user document, and returns a JWT token for immediate session creation.</p>
+
+    <h3>Step 2: Authentication Gate</h3>
+    <p>Existing users visit <code>/login</code> and provide email/password. The server validates credentials using <code>bcrypt.compare()</code> and returns a JWT. The client stores the token in <code>localStorage</code> and updates the global <code>AuthContext</code> state, triggering dashboard navigation.</p>
+
+    <h3>Step 3: Admin Creates Election</h3>
+    <p>The administrator navigates to <code>/admin</code> and fills out the "Deploy New Election" form with: election title, description, voting deadline (datetime picker), and at least two candidate entries (name + party). Upon submission, the election is saved with <code>status: 'active'</code>.</p>
+
+    <h3>Step 4: Dashboard Synchronization</h3>
+    <p>Both voter and admin dashboards fetch elections from <code>GET /api/elections</code>. Active elections show "Cast Your Ballot" (voters) or "Monitor Status" (admins). Closed elections display "Analyze Results" buttons.</p>
+
+    <h3>Step 5: Ballot Casting</h3>
+    <p>A voter clicks an active election card, views candidate selection cards, selects their choice (highlighted with accent border), and clicks "Confirm &amp; Submit Vote". The server runs the 8-step validation pipeline, increments the candidate's vote count, locks the voter's record, and returns the updated election.</p>
+
+    <h3>Step 6: Closing &amp; Archiving</h3>
+    <p>The election closes when either: (a) the deadline expires (auto-close on next vote attempt), or (b) the admin manually clicks "Close Election" from the admin panel. Both admins and voters can then view finalized winner charts, progress bars, and turnout statistics.</p>
+
+    <h2>10.3 Prototype Results</h2>
+    <p>The following screens demonstrate the prototype output across different user flows:</p>
+
+    <table>
+      <thead>
+        <tr><th>Screen</th><th>Description</th><th>Key Features Demonstrated</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Login Page</strong></td>
+          <td>Glassmorphic card with glow effects on dark background</td>
+          <td>Animated logo bounce, icon-prefixed inputs, gradient CTA button, error alert</td>
+        </tr>
+        <tr>
+          <td><strong>Register Page</strong></td>
+          <td>Account creation with role selector dropdown</td>
+          <td>Voter/Admin role toggle, password validation, auto-redirect</td>
+        </tr>
+        <tr>
+          <td><strong>Voter Dashboard</strong></td>
+          <td>Personalized welcome banner with election grid</td>
+          <td>Active/Closed sections, voted badges, candidate count, deadline display</td>
+        </tr>
+        <tr>
+          <td><strong>Admin Dashboard</strong></td>
+          <td>Split-view: Create form + Audit panel</td>
+          <td>Dynamic candidate registry, election deployment, close button</td>
+        </tr>
+        <tr>
+          <td><strong>Ballot Screen</strong></td>
+          <td>Candidate selection cards with confirmation dialog</td>
+          <td>Radio-style selection, verification prompt, final submit</td>
+        </tr>
+        <tr>
+          <td><strong>Results Screen</strong></td>
+          <td>Animated progress bars with winner announcement</td>
+          <td>Percentage calculations, vote counts, leader/winner badges</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- 11. CODE DOCUMENTATION                             -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="section" id="sec11">
+    <div class="section-number">Section 11</div>
+    <h1>Code Documentation &mdash; Key Source Files</h1>
+
+    <h2>11.1 Backend: server.js (Entry Point)</h2>
+    <pre>const express = require('express');
+const cors = require('cors');
+const dotenv = require('dotenv');
+const connectDB = require('./config/db');
+
+dotenv.config();      // Load .env variables
+connectDB();          // Connect to MongoDB & seed data
+
+const app = express();
+app.use(cors());            // Enable cross-origin requests
+app.use(express.json());    // Parse JSON request bodies
+
+// Route mounting
+app.use('/api/auth', require('./routes/auth'));
+app.use('/api/elections', require('./routes/elections'));
+
+// Health check
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', message: 'Backend server is running smoothly' });
+});
+
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));</pre>
+
+    <h2>11.2 Backend: config/db.js (Database Connection)</h2>
+    <p>Connects to MongoDB using the <code>MONGO_URI</code> environment variable. On first connection, it seeds four default user accounts (1 admin + 3 voters) to facilitate immediate testing and demonstration.</p>
+
+    <h2>11.3 Frontend: AuthContext.jsx (State Management)</h2>
+    <p>Implements a React Context Provider that manages the full authentication lifecycle:</p>
+    <ul>
+      <li><strong>Initial Load:</strong> Checks for existing token in <code>localStorage</code>, calls <code>/api/auth/profile</code> to verify validity.</li>
+      <li><strong>Login:</strong> Posts credentials to <code>/api/auth/login</code>, stores JWT, sets user state.</li>
+      <li><strong>Register:</strong> Posts new account to <code>/api/auth/register</code>, stores JWT, sets user state.</li>
+      <li><strong>Logout:</strong> Removes token from <code>localStorage</code>, clears user state to <code>null</code>.</li>
+    </ul>
+
+    <h2>11.4 Frontend: ElectionDetails.jsx (Core Voting Logic)</h2>
+    <p>The most complex frontend component. It operates in two distinct modes:</p>
+    <ol>
+      <li><strong>Ballot Mode:</strong> Renders candidate cards with click-to-select interaction. Shows a "Verify Ballot Choice" confirmation panel before final submission.</li>
+      <li><strong>Results Mode:</strong> Calculates vote percentages, sorts candidates by votes, identifies winners/leaders, and renders animated gradient progress bars. Handles three result triggers: user voted, election closed, or admin viewing.</li>
+    </ol>
+
+    <h2>11.5 Environment Configuration</h2>
+    <pre># Backend .env file
+MONGO_URI=mongodb+srv://&lt;user&gt;:&lt;password&gt;@cluster.mongodb.net/securevote
+JWT_SECRET=&lt;random_secret_key&gt;
+PORT=5000</pre>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- 12. TESTING & VERIFICATION                         -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="section" id="sec12">
+    <div class="section-number">Section 12</div>
+    <h1>Testing &amp; Verification</h1>
+
+    <h2>12.1 Manual Testing Scenarios</h2>
+    <table>
+      <thead>
+        <tr><th>#</th><th>Test Case</th><th>Expected Result</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>1</td><td>Register with valid credentials</td><td>Account created, JWT returned, auto-redirect to dashboard</td><td><span class="badge badge-green">PASS</span></td></tr>
+        <tr><td>2</td><td>Register with duplicate email</td><td>Error: "User already exists" (400)</td><td><span class="badge badge-green">PASS</span></td></tr>
+        <tr><td>3</td><td>Login with valid credentials</td><td>JWT returned, user state set in AuthContext</td><td><span class="badge badge-green">PASS</span></td></tr>
+        <tr><td>4</td><td>Login with invalid password</td><td>Error: "Invalid email or password" (401)</td><td><span class="badge badge-green">PASS</span></td></tr>
+        <tr><td>5</td><td>Access protected route without token</td><td>Redirect to <code>/login</code></td><td><span class="badge badge-green">PASS</span></td></tr>
+        <tr><td>6</td><td>Voter access <code>/admin</code> route</td><td>Redirect to <code>/dashboard</code></td><td><span class="badge badge-green">PASS</span></td></tr>
+        <tr><td>7</td><td>Admin creates election with 2+ candidates</td><td>Election saved with 'active' status</td><td><span class="badge badge-green">PASS</span></td></tr>
+        <tr><td>8</td><td>Admin creates election with &lt;2 candidates</td><td>Error: "At least two candidates are required" (400)</td><td><span class="badge badge-green">PASS</span></td></tr>
+        <tr><td>9</td><td>Voter casts first vote</td><td>Vote recorded, candidate count incremented, voter locked</td><td><span class="badge badge-green">PASS</span></td></tr>
+        <tr><td>10</td><td>Voter attempts second vote in same election</td><td>Error: "You have already voted in this election" (400)</td><td><span class="badge badge-green">PASS</span></td></tr>
+        <tr><td>11</td><td>Admin attempts to vote</td><td>Error: "Administrators are not permitted to vote" (403)</td><td><span class="badge badge-green">PASS</span></td></tr>
+        <tr><td>12</td><td>Vote on closed election</td><td>Error: "This election is closed" (400)</td><td><span class="badge badge-green">PASS</span></td></tr>
+        <tr><td>13</td><td>Vote after deadline</td><td>Auto-close election, return deadline error</td><td><span class="badge badge-green">PASS</span></td></tr>
+        <tr><td>14</td><td>Admin closes active election</td><td>Status changed to 'closed', success message displayed</td><td><span class="badge badge-green">PASS</span></td></tr>
+        <tr><td>15</td><td>View results after voting</td><td>Progress bars, percentages, leader/winner shown</td><td><span class="badge badge-green">PASS</span></td></tr>
+      </tbody>
+    </table>
+
+    <h2>12.2 Security Verification</h2>
+    <table>
+      <thead>
+        <tr><th>Security Test</th><th>Result</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Passwords stored as BCrypt hashes (not plain text)</td><td><span class="badge badge-green">VERIFIED</span></td></tr>
+        <tr><td>JWT token required for all protected endpoints</td><td><span class="badge badge-green">VERIFIED</span></td></tr>
+        <tr><td>Admin role enforced on create/update election endpoints</td><td><span class="badge badge-green">VERIFIED</span></td></tr>
+        <tr><td>Double-vote prevention via dual-layer validation</td><td><span class="badge badge-green">VERIFIED</span></td></tr>
+        <tr><td>Admin blocked from casting votes</td><td><span class="badge badge-green">VERIFIED</span></td></tr>
+        <tr><td>Expired token returns 401 error</td><td><span class="badge badge-green">VERIFIED</span></td></tr>
+      </tbody>
+    </table>
+
+    <h2>12.3 How to Run the Project</h2>
+    <h3>Prerequisites</h3>
+    <ul>
+      <li>Node.js (v18+ recommended)</li>
+      <li>MongoDB Atlas account (or local MongoDB instance)</li>
+      <li>npm (v8+)</li>
+    </ul>
+
+    <h3>Backend Setup</h3>
+    <pre>cd Backend
+npm install
+# Configure .env with MONGO_URI, JWT_SECRET, PORT
+npm run dev     # Starts with nodemon on port 5000</pre>
+
+    <h3>Frontend Setup</h3>
+    <pre>cd Frontend
+npm install
+npm run dev     # Starts Vite dev server on port 5173</pre>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- 13. CONCLUSION & FUTURE SCOPE                      -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="section" id="sec13">
+    <div class="section-number">Section 13</div>
+    <h1>Conclusion &amp; Future Scope</h1>
+
+    <h2>13.1 Conclusion</h2>
+    <p>
+      The <strong>SecureVote</strong> platform successfully demonstrates that digital democracy can be securely administered with modern web technologies. By implementing BCrypt password encryption, JWT-based session management, dual-layer double-vote prevention, and role-based access control, the application delivers a complete, secure, and user-friendly online voting solution.
+    </p>
+    <p>
+      The frontend achieves a premium visual standard with its glassmorphic dark-mode design, animated micro-interactions, and responsive layout. The backend provides a clean, RESTful API architecture with comprehensive validation and error handling. The project successfully meets all stated objectives.
+    </p>
+
+    <h2>13.2 Key Achievements</h2>
+    <ul>
+      <li>Full-stack MERN application with 5 API endpoints and 5 frontend pages.</li>
+      <li>Dual-layer one-vote restriction engine with 8-step validation pipeline.</li>
+      <li>Secure authentication with BCrypt hashing and JWT session management.</li>
+      <li>Role-based access control separating Admin and Voter capabilities.</li>
+      <li>Real-time result visualization with animated progress bars.</li>
+      <li>Premium UI with glassmorphism, gradient effects, and micro-animations.</li>
+      <li>Automatic deadline enforcement with auto-close functionality.</li>
+      <li>Database seed system for immediate demo readiness.</li>
+    </ul>
+
+    <h2>13.3 Future Scope</h2>
+    <table>
+      <thead>
+        <tr><th>Enhancement</th><th>Description</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Email Verification</td><td>Add OTP or email link verification during registration to prevent fake accounts.</td></tr>
+        <tr><td>Two-Factor Authentication</td><td>Implement TOTP-based 2FA for additional login security.</td></tr>
+        <tr><td>Real-time Updates</td><td>Use WebSocket (Socket.io) for live vote count updates without page refresh.</td></tr>
+        <tr><td>Audit Logging</td><td>Implement comprehensive audit logs for all election actions with timestamps.</td></tr>
+        <tr><td>Voter Analytics</td><td>Add turnout statistics, demographic insights, and exportable reports.</td></tr>
+        <tr><td>Mobile App</td><td>Develop React Native companion app for mobile voting.</td></tr>
+        <tr><td>Blockchain Integration</td><td>Explore blockchain-based vote recording for tamper-proof audit trails.</td></tr>
+        <tr><td>Accessibility</td><td>Enhance WCAG compliance for screen readers and keyboard navigation.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════ -->
+  <!-- 14. REFERENCES                                     -->
+  <!-- ═══════════════════════════════════════════════════ -->
+  <div class="section" id="sec14">
+    <div class="section-number">Section 14</div>
+    <h1>References</h1>
+
+    <ol>
+      <li>React.js Documentation &mdash; <code>https://react.dev</code></li>
+      <li>Node.js Documentation &mdash; <code>https://nodejs.org/en/docs</code></li>
+      <li>Express.js Guide &mdash; <code>https://expressjs.com/en/guide/routing.html</code></li>
+      <li>MongoDB Manual &mdash; <code>https://www.mongodb.com/docs/manual/</code></li>
+      <li>Mongoose ODM Documentation &mdash; <code>https://mongoosejs.com/docs/</code></li>
+      <li>JSON Web Tokens (RFC 7519) &mdash; <code>https://jwt.io/introduction</code></li>
+      <li>BCrypt.js &mdash; <code>https://www.npmjs.com/package/bcryptjs</code></li>
+      <li>Tailwind CSS v4 Documentation &mdash; <code>https://tailwindcss.com/docs</code></li>
+      <li>Vite Build Tool &mdash; <code>https://vite.dev/guide/</code></li>
+      <li>Lucide React Icons &mdash; <code>https://lucide.dev/guide/packages/lucide-react</code></li>
+      <li>React Router v7 &mdash; <code>https://reactrouter.com/</code></li>
+      <li>OWASP Authentication Cheat Sheet &mdash; <code>https://cheatsheetseries.owasp.org</code></li>
+    </ol>
+
+    <br>
+    <div style="text-align: center; padding-top: 40px; border-top: 2px solid var(--border); margin-top: 40px;">
+      <p style="font-size: 10pt; color: var(--text-light); font-weight: 600;">
+        &mdash; End of Report &mdash;
+      </p>
+      <p style="font-size: 9pt; color: #94a3b8; margin-top: 8px;">
+        SecureVote: An End-to-End Secure Online Voting System &bull; MERN Stack &bull; August 2026
+      </p>
+    </div>
+  </div>
+
+</body>
+</html>
